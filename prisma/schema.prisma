@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  accounts  InstagramAccount[]
+  socialAccounts SocialAccount[]
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  role      String    @default("VIEWER")
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  workspaceId String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model InstagramAccount {
+  id              String   @id @default(cuid())
+  instagramId     String   @unique
+  name            String
+  username        String
+  accessToken     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id])
+  workspaceId     String
+  posts           Post[]
+  connectedAt     DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model SocialAccount {
+  id           String   @id @default(cuid())
+  provider     String
+  providerId   String
+  name         String?
+  username     String?
+  accessToken  String
+  refreshToken String?
+  workspace    Workspace @relation(fields: [workspaceId], references: [id])
+  workspaceId  String
+  connectedAt  DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([provider, providerId])
+}
+
+model Post {
+  id                  String      @id @default(cuid())
+  instagramPostId     String      @unique
+  account             InstagramAccount @relation(fields: [accountId], references: [id])
+  accountId           String
+  caption             String?
+  mediaType           String
+  postedAt            DateTime
+  impressions         Int?
+  reach               Int?
+  likes               Int?
+  comments            Int?
+  shares              Int?
+  saves               Int?
+  videoPlays          Int?
+  playRate            Float?
+  engagementRate      Float?
+  thumbnailUrl        String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+}
